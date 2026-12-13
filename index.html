@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151a1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>JANUS · Pocket Triage Grid</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"></head>
+<body><main><header><span>Permutation 01 / 10</span><button id="rules">Rules</button></header><h1 id="name"></h1><h2 id="title"></h2><p id="goal"></p><section id="stats" aria-label="Run counters"></section><section id="board" aria-label="Board"></section><div id="summary"></div><section class="tray"><div class="row"><span class="label" id="phase"></span><button id="inspect" class="link">Inspect state</button></div><div id="fields"></div><div class="row"><span id="forecast" aria-live="polite"></span><button id="diff" class="link">Preview</button></div><footer><button id="reset">Restart</button><button id="commit">Commit</button></footer></section><small id="save"></small></main><aside id="game-update" hidden><button>Load update</button></aside><dialog id="modal"><div class="row"><h2 id="dialog-title"></h2><button id="close">Close</button></div><pre id="details"></pre></dialog><script type="text/plain" id="rule-text">Choose a fast chip, its cell and destination, then reserve a different slow chip. Commit to resolve the fast chip and conveyor. Choose the slow target on the updated board. Cell numbers list threat tiers. A plus on a seed card doubles its spawn.
+
+Permutation 1 — The Pocket Triage Grid (Code Name: JANUS)
+Exact Topology & Initial State
+Grid: 7-Hex Cluster consisting of 1 Center Cell ( C0 ) and 6 Ring Cells ( C1–C6 , clockwise from top).
+Adjacency Map: C0:[C1,C2,C3,C4,C5,C6] ; C1:[C0,C2,C6] ; C2:[C0,C1,C3] ; C3:[C0,C2,C4] ;
+C4:[C0,C3,C5]    ; C5:[C0,C4,C6] ; C6:[C0,C5,C1] .
+Zone-Type Assignment (fixed): C0=A ; C1,C4=B ; C2,C5=C ; C3,C6=D .
+Starting Threats: C0=[1x Tier-2] ; C1=[1x Tier-1] ; C5=[1x Tier-1] ; all other Cells empty.
+Threat Deck (10-card deterministic sequence, shuffled within tiers at initRun): Tier-I (Turns 1–4): [A],
+[B],[C],[D] ; Tier-II (Turns 5–8): [A+],[B+],[C+],[D+] ; Tier-III (Turns 9–10): [A&C],[B&D] .
+Initial Conveyor Ribbon: Detonate = [A] ; Escalate = [B] ; Seed = [Empty] .
+
+Global Counters: turn = 1 (max 10); scarPool = 6 (Defeat when scarPool ≤ 0 ).
+Complete Enumerated Action Chip Table (5 Chips Total)
+Chip ID       Fast Profile (Slot 1)              Slow Profile (Slot 2)                    Targeting Rule
+CHIP-1        Apply Shield 2 to target Cell     Destroy 1 Tier-2 (or 2 Tier-1s) in        Any Cell (C0–
+target Cell                               C6)
+CHIP-2        Push 1 Tier-1 from target Cell to Pull up to 2 Tier-1s from adjacent        Any Cell (C0–
+1 adjacent Cell                   Cells into target Cell and Destroy 1      C6)
+Tier-1 there
+CHIP-3        Deal 1 Damage to Threats in       Deal 3 Damage to Threats in target        Any Cell (C0–
+target Cell                       Cell                                      C6)
+CHIP-4        Apply Shield 1 to target Cell and Push 1 Tier-2 (or 2 Tier-1s) from         Any Cell (C0–
+1 adjacent Cell                   target Cell to adjacent Cell(s)           C6)
+CHIP-5        Cancel Escalate on target Cell Destroy 1 Tier-1 in target Cell AND 1        Any Cell (C0–
+this turn                         Tier-1 in 1 adjacent Cell                 C6)
+Deterministic Resolution Algorithm (Per Turn)
+1. Planning Phase: Player assigns 1 READY Chip to [FAST] (with target Cell/destination) and 1 READY Chip
+to [SLOW] . Freely reversible until COMMIT.
+2. Fast Phase: Resolve [FAST] Chip immediately. Damage kills by exact HP ( T1=1, T2=2, T3=3 ; partial
+damage clears at end of phase; default highest-HP killable first).
+3. Conveyor Phase (strict right-to-left):
+Detonate: For each Cell matching Detonate Zone(s), Power = (1*T1 + 2*T2 + 3*T3) - Shield .
+If Power ≥ 2 , scarPool -= 1 and add 1 Scar to Cell. If Cell already had ≥ 1 Scar, trigger 1-hop
+Cascade: scarPool -= 1 and place 1 Scar on adjacent Cell with fewest Scars (player chooses ties;
+automated lowest Cell ID). If scarPool ≤ 0 → DEFEAT immediately.
+Escalate: For each uncancelled Cell matching Escalate Zone(s) with ≥ 1 Threat: if 0 Tier-2s, add 1 Tier-
+2; else add 1 Tier-3.
+Seed: Pop top Threat Deck card into Seed Slot. Each matching Cell adjacent to a Tier-2/3, already
+occupied, or on ring C1–C6 while C0 has a Threat spawns 1 Tier-1 (2 Tier-1s if Tier-II + card).
+Slide: Discard Detonate; Detonate = Escalate ; Escalate = Seed ; Seed = Empty .
+4. Slow Phase: Player selects target Cell for locked [SLOW] Chip (Deferred Slow Targeting) and resolves it
+against the post-Conveyor grid.
+5. Cleanup & Win Check: Reset Shields to 0. Prior COOLDOWN Chips become READY; the 2 used Chips
+enter 1-turn COOLDOWN. If (turn ≥ 5 AND totalThreats == 0) OR (turn == 10 AND scarPool
+> 0) → VICTORY. Else turn += 1 .
+
+</script><script type="module" src="./src/ui.js"></script><script type="module" src="./src/pwa.js"></script></body></html>
