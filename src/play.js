@@ -14,7 +14,7 @@ export const objective = "Survive 10 turns or clear the grid from turn 5.";
 export const guide = [
   [
     "Read the conveyor",
-    "Each hex shows its cell and zone, then individual threat tiers. Add the tiers for power. Σ shows the total on crowded cells. A burst marks the zone about to detonate.",
+    "Each hex shows its cell and zone, then individual threat tiers. Add the tiers for power. P shows total power on crowded cells. A burst marks the zone about to detonate.",
   ],
   [
     "Act before the threats",

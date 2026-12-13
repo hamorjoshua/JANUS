@@ -1,4 +1,4 @@
-# JANUS
+# 01 · Hex Grid
 Pocket Triage Grid
 
 ## Run
